@@ -1,0 +1,63 @@
+VimanPath - third-party software and data
+=========================================
+
+All the program code of VimanPath was written for this project. It uses the
+following free software and open data. Keep this file with the app when you
+share it.
+
+
+SOFTWARE THE APP USES
+---------------------
+
+Qt for Python (PySide6 / PySide6-Essentials) and the Qt libraries
+  Licence: GNU Lesser General Public License v3 (LGPL-3.0)
+  https://www.qt.io/qt-for-python   Source code: https://code.qt.io/
+  The .exe folder made by build_exe.bat keeps the Qt files as separate DLLs,
+  so users can replace them, as the LGPL requires.
+  LGPL text: https://www.gnu.org/licenses/lgpl-3.0.html
+
+Dump1090 for Windows (used, not included)
+  Licence: MIT. Copyright (c) 2012 Salvatore Sanfilippo, (c) 2021-2024 Gisle Vanem.
+  https://github.com/gvanem/Dump1090
+  The user downloads it separately. VimanPath only starts dump1090.exe as a
+  separate program with a settings file it writes, and reads the messages it
+  sends on TCP port 30002. No dump1090 code is copied into VimanPath.
+
+PyInstaller (only if you build the .exe)
+  Licence: GPL 2.0 with an exception that allows the built .exe to be
+  shared under any licence. https://pyinstaller.org/
+
+
+DATA
+----
+
+Natural Earth (map land outlines and rivers in data/)
+  Public domain. https://www.naturalearthdata.com/
+  tools/make_map_data.py shows how the small files were made.
+
+OurAirports (airport positions in app/places.py)
+  Public domain. https://ourairports.com/data/
+
+adsb.lol (internet mode)
+  Data under the Open Database License (ODbL) 1.0.
+  https://adsb.lol  https://opendatacommons.org/licenses/odbl/1.0/
+  VimanPath credits adsb.lol on the map whenever this data is shown.
+
+The OpenSky Network (internet mode)
+  Free for non-commercial research and educational use, under OpenSky's
+  terms of use: https://opensky-network.org/about/terms-of-use
+
+Aircraft database (downloaded by the user, not included)
+  The tar1090 aircraft database (maintained by Mictronics, published by
+  wiedehopf): https://github.com/wiedehopf/tar1090-db
+  The user downloads it once from inside the app; it is stored only on
+  their computer. Owner names are never stored.
+
+
+REFERENCES (no code copied)
+---------------------------
+
+The message rules follow the public standards (ICAO Annex 10, RTCA DO-260)
+as explained in Junzi Sun, "The 1090 MHz Riddle" (open book):
+https://mode-s.org/decode/
+The example messages in the Learn tab are the worked examples from that book.

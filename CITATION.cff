@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "VimanPath: a learning aircraft tracker in Assamese, English and Hindi"
+type: software
+authors:
+  - family-names: "Talukdar"
+    given-names: "Amit"
+    city: "Dibrugarh"
+    region: "Assam"
+    country: "IN"
+version: "1.0.1"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://github.com/amittalukdar-ai/VimanPath"
+keywords:
+  - ADS-B
+  - Mode S
+  - aircraft tracking
+  - RTL-SDR
+  - dump1090
+  - Assamese
+  - Hindi
+  - education
+  - software-defined radio
+abstract: >-
+  VimanPath is a free Windows application that shows the civil aircraft flying
+  around the user on a map, in a list and in the sky above them, decodes the
+  ADS-B messages that aircraft broadcast on 1090 MHz, and explains every value
+  in Assamese, English and Hindi. It works with an RTL-SDR dongle (through
+  dump1090 for Windows), a network receiver, internet open data, or a built-in
+  practice sky, and includes lessons, experiments and quizzes. Military,
+  government-special and privacy-protected aircraft are never shown.
