@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: "Talukdar"
     given-names: "Amit"
+    affiliation: "Dibrugarh University"
     city: "Dibrugarh"
     region: "Assam"
     country: "IN"
