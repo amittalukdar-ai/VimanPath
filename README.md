@@ -1,5 +1,7 @@
 # VimanPath — বিমানপথ — विमानपथ
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24937954.svg)](https://doi.org/10.5281/zenodo.24937954)
+
 **A learning aircraft tracker for Windows, in Assamese, English and Hindi.**
 
 VimanPath shows the aircraft flying around you — on a radar-style map, in a list, and in your own sky ("look north-east, 25° up") — and explains every number in simple words. It decodes the real ADS-B radio messages that aircraft broadcast on 1090 MHz, and lets you take each message apart, bit by bit, in your own language.
@@ -7,6 +9,14 @@ VimanPath shows the aircraft flying around you — on a radar-style map, in a li
 As far as we know, it is the first aircraft tracker with an Assamese interface, and the first ADS-B learning tool in Assamese and Hindi.
 
 It is the companion of [UpagrahaPath](https://github.com/amittalukdar-ai/UpagrahaPath), the Assamese satellite tracker: the same RTL-SDR dongle receives weather satellites there and aircraft here.
+
+## Download
+
+Get **VimanPath-1.0.1-windows.zip** from the [Releases page](https://github.com/amittalukdar-ai/VimanPath/releases), unzip it anywhere, and double-click **VimanPath.exe**. No installation and no Python needed. If Windows says "Windows protected your PC", click **More info → Run anyway** (the app is new and not signed by a company).
+
+## How to cite
+
+Talukdar, A. (2026). *VimanPath: a learning aircraft tracker in Assamese, English and Hindi* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24937954
 
 ## Three ways to use it
 
