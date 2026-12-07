@@ -1,0 +1,715 @@
+{
+ "concepts": {
+  "adsb": {
+   "t": "ADS-B",
+   "s": "Aircraft broadcast where they are, about twice every second.",
+   "b": "ADS-B means Automatic Dependent Surveillance–Broadcast. 'Automatic': nobody has to press a button. 'Dependent': it depends on the aircraft's own GPS. 'Broadcast': it is sent to everyone, not to one person. Every airliner sends its position, height, speed and name on 1090 MHz, and anyone with a receiver can hear it. In India the rules require ADS-B mainly for aircraft flying high and on the main air routes, so some small planes and helicopters flying low may not send it — VimanPath cannot see those.",
+   "e": "Like a bus that keeps calling out 'I am bus 42, near Chowkidingee, going to Naharani' — anyone at any bus stop can hear it."
+  },
+  "transponder": {
+   "t": "Transponder",
+   "s": "The radio box in the aircraft that answers radar and sends ADS-B.",
+   "b": "A transponder is a small radio in the cockpit. When a ground radar 'asks', it 'answers' with the aircraft's code and height. Modern transponders (Mode S) also send ADS-B messages by themselves, without being asked.",
+   "e": "Like a student who answers 'present!' at roll call — and a Mode S student also stands up every half second and says his name and seat number."
+  },
+  "radar": {
+   "t": "Radar and ADS-B",
+   "s": "Radar finds aircraft by echoes; ADS-B is the aircraft telling where it is.",
+   "b": "Primary radar sends out a strong pulse and listens for the echo bouncing off the aircraft's metal body. Secondary radar asks the transponder to reply. ADS-B needs no asking at all: the aircraft itself announces its GPS position. That is why a small, cheap receiver at home can hear it.",
+   "e": "Radar is like shouting in a dark room and listening for echoes; ADS-B is like everyone in the room carrying a torch."
+  },
+  "icao_address": {
+   "t": "The 24-bit address",
+   "s": "Every aircraft has its own radio number, like a phone number that never changes.",
+   "b": "Each transponder has a 24-bit address, written as 6 hexadecimal letters such as 800ABC. There are 16,777,216 possible addresses. Every country gets a block: India's block is 800000 to 83FFFF. The address stays with the aircraft even if its call sign changes every flight.",
+   "e": "Like the chassis number of a car: the number plate can change, but the chassis number stays."
+  },
+  "gnss": {
+   "t": "GPS / GNSS",
+   "s": "Satellites tell the aircraft exactly where it is.",
+   "b": "Aircraft know their position from navigation satellites (GNSS: GPS of the USA, NavIC of India, Galileo, GLONASS). The receiver measures how long the signals from several satellites take to arrive and works out its position to within a few metres. ADS-B then shares that position with everyone.",
+   "e": "Like knowing where you are by hearing the time from several clocks in different places — the delays tell you your distance from each."
+  },
+  "broadcast_rate": {
+   "t": "How often aircraft speak",
+   "s": "Position and speed about twice a second, name every few seconds.",
+   "b": "An aircraft sends its position about 2 times per second, its speed about 2 times per second, its call sign every 5 seconds or so, and other messages less often. If 'last heard' grows to many seconds, the aircraft is probably out of range or behind a hill.",
+   "e": "Like a friend on a phone call who says 'I'm here, I'm here' every half second — if you stop hearing them, the network dropped."
+  },
+  "cpr": {
+   "t": "CPR — squeezed positions",
+   "s": "A clever trick to fit latitude and longitude into fewer bits.",
+   "b": "A full position would need many bits, so ADS-B uses Compact Position Reporting. The world is cut into zones, and each message only says where the aircraft is inside a zone. Two kinds of messages, 'even' and 'odd', use zones of slightly different sizes; with one of each, the exact position can be worked out. VimanPath does this calculation itself.",
+   "e": "Like saying 'house number 12' — it's enough if you also know the street. The even and odd messages are two clues that together name the street."
+  },
+  "message_bits": {
+   "t": "Message bits",
+   "s": "Each message is 112 tiny on/off pulses (or 56 for short ones).",
+   "b": "A long Mode S message has 112 bits; a short one has 56. Each bit is a pulse of radio 'on' or 'off' lasting half a microsecond. The whole long message takes only 120 millionths of a second. Groups of bits mean different things: the type, the address, the data and a checksum.",
+   "e": "Like a train of 112 compartments, each either full (1) or empty (0); the pattern carries the message."
+  },
+  "downlink_format": {
+   "t": "Downlink format (DF)",
+   "s": "The first 5 bits say what kind of message it is.",
+   "b": "The first five bits give the Downlink Format. DF17 is an ADS-B broadcast. DF11 is a reply to a radar 'who is there?'. DF4 and DF20 reply with height, DF5 and DF21 with the squawk code. VimanPath tracks only aircraft that broadcast DF17 themselves.",
+   "e": "Like the colour of an envelope: blue for letters, red for parcels — you know what's inside before you open it."
+  },
+  "type_code": {
+   "t": "Type code (TC)",
+   "s": "Inside an ADS-B message, 5 bits say what the data is.",
+   "b": "After the address comes the 56-bit data field. Its first 5 bits are the type code: 1–4 identity (call sign), 5–8 position on the ground, 9–18 position in the air with barometric height, 19 speed, 28 status and squawk, 29 autopilot targets, 31 equipment.",
+   "e": "Like a chapter number in a book: it tells you whether the next page is about names, places or speeds."
+  },
+  "crc": {
+   "t": "Checksum (CRC)",
+   "s": "24 check bits catch messages damaged on the way.",
+   "b": "The last 24 bits are a checksum calculated from all the other bits with a fixed formula. The receiver does the same calculation; if the answers differ, the message was damaged by noise and is thrown away. For some radar replies the checksum is mixed with the address, so it only fits an aircraft that is already known.",
+   "e": "Like the last digit of a train ticket number that is calculated from the other digits: a mistyped number won't match."
+  },
+  "hex": {
+   "t": "Hexadecimal",
+   "s": "Counting in 16s: 0–9 then A–F. Four bits make one letter.",
+   "b": "Computers like counting in 16s. Hexadecimal uses 0–9 and then A, B, C, D, E, F for 10 to 15. Each hexadecimal letter stands for exactly 4 bits, so a 112-bit message is 28 letters, like 8D4840D6202CC371C32CE0576098.",
+   "e": "Like writing money in 500-rupee notes instead of 1-rupee coins: fewer things to write, same amount."
+  },
+  "altitude": {
+   "t": "Height (altitude)",
+   "s": "How high the aircraft is above mean sea level.",
+   "b": "Aircraft report height in feet (1 foot = 30.48 cm). Airliners cruise at 30,000–41,000 feet — about 9 to 12.5 km, higher than Mount Everest. ADS-B sends height in steps of 25 feet. In VimanPath you can choose metres or feet in Settings.",
+   "e": "35,000 feet is about 10.7 km: if you could drive straight up at 60 km/h, it would take 11 minutes."
+  },
+  "flight_level": {
+   "t": "Flight level (FL)",
+   "s": "Height in hundreds of feet, using a standard air pressure.",
+   "b": "High up, all pilots set their altimeter to the same standard pressure (1013.25 hPa), so everyone measures height the same way and aircraft stay safely apart. These heights are called flight levels: FL350 means 35,000 feet. Near the ground, pilots use the local pressure (QNH) instead.",
+   "e": "Like everyone in a class using the same ruler: even if the ruler is a little off, nobody bumps into anyone."
+  },
+  "baro_gnss": {
+   "t": "Barometer height and GPS height",
+   "s": "Two ways to measure height that differ a little.",
+   "b": "The barometric height comes from air pressure; it changes with the weather. The GNSS (GPS) height is geometric. ADS-B can send both, or the difference between them. VimanPath uses GPS height for sky angles when it is known.",
+   "e": "Like measuring your height with a tape and with a shadow: both work, the numbers differ a little."
+  },
+  "vertical_rate": {
+   "t": "Climbing and descending",
+   "s": "How fast the aircraft goes up or down, in feet per minute.",
+   "b": "After take-off an airliner climbs at about 1,500–3,000 feet per minute; when coming in to land it descends at about 700–1,000. A plus sign means climbing, minus means descending. Cruising aircraft show nearly 0.",
+   "e": "2,000 feet per minute is about 10 metres every second — a three-storey building every second!"
+  },
+  "selected_altitude": {
+   "t": "Autopilot target height",
+   "s": "The height the pilots have set the autopilot to reach.",
+   "b": "Many aircraft broadcast the height selected on the autopilot. If an aircraft climbing through 20,000 feet shows a selected height of 35,000 feet, you know where it is going. Air traffic control can see this too and catch mistakes early.",
+   "e": "Like a lift that shows the floor number you pressed, not just the floor you are passing."
+  },
+  "ground_speed": {
+   "t": "Speed over the ground",
+   "s": "How fast the aircraft moves across the map.",
+   "b": "Ground speed is the speed relative to the ground. A tailwind makes it higher than the airspeed, a headwind makes it lower. Airliners cruise at about 800–900 km/h over the ground; while landing they slow to about 250–300 km/h.",
+   "e": "Like walking on a moving walkway at the airport: your feet go at walking speed, but you pass the shops faster."
+  },
+  "airspeed": {
+   "t": "Airspeed",
+   "s": "How fast the aircraft moves through the air around it.",
+   "b": "The wings only feel the air, so pilots fly by airspeed. IAS (indicated airspeed) is what the cockpit instrument shows; TAS (true airspeed) corrects it for the thin air high up. Some aircraft broadcast airspeed and the direction of the nose instead of ground speed.",
+   "e": "A kite flies in the wind even when you stand still: what matters to the kite is the air moving past it."
+  },
+  "knots": {
+   "t": "Knots and nautical miles",
+   "s": "1 knot = 1.852 km/h. Aviation uses sea units.",
+   "b": "A nautical mile is 1.852 km — one minute of latitude on the Earth. A knot is one nautical mile per hour. Pilots and sailors use them because they fit the Earth's map grid. VimanPath shows both knots and km/h.",
+   "e": "450 knots ≈ 833 km/h: Dibrugarh to Guwahati in about 25 minutes."
+  },
+  "track_heading": {
+   "t": "Track and heading",
+   "s": "Track = where it moves; heading = where the nose points.",
+   "b": "Track is the direction over the ground (0° north, 90° east, 180° south, 270° west). Heading is the direction of the nose. In a crosswind they differ: the aircraft points a little into the wind, like a boat crossing the Brahmaputra.",
+   "e": "A ferry crossing the Brahmaputra points upstream so it ends up straight across — its heading and track are different."
+  },
+  "frequency_1090": {
+   "t": "1090 MHz",
+   "s": "All ADS-B and Mode S replies use 1090 million vibrations per second.",
+   "b": "Radio waves vibrate. 1090 MHz means 1,090,000,000 vibrations every second. Aircraft reply on 1090 MHz and radars ask on 1030 MHz. Your RTL-SDR dongle tunes to 1090 MHz to listen.",
+   "e": "Like a radio station on your FM radio — but at about 11 times the frequency of 98.3 FM."
+  },
+  "wavelength": {
+   "t": "Wavelength",
+   "s": "At 1090 MHz one wave is 27.5 cm long.",
+   "b": "Wavelength = speed of light ÷ frequency = 300,000 km/s ÷ 1090 MHz ≈ 27.5 cm. Antennas work best when their size matches the wavelength: a quarter wave is about 6.9 cm. That is why ADS-B antennas are small.",
+   "e": "FM radio waves are about 3 metres long; ADS-B waves fit in your hand."
+  },
+  "antenna_1090": {
+   "t": "An antenna for 1090 MHz",
+   "s": "Two arms of about 6.5 cm, standing up and down, high and in the open.",
+   "b": "With the RTL-SDR Blog dipole kit, use the short arms set to about 6.5 cm each (a quarter wave minus a little), and mount them vertically: one arm up, one down. ADS-B waves are vertical. Put the antenna as high as you can, outside or at a window, away from metal. Height matters more than anything else.",
+   "e": "Like trying to hear a friend in a crowd: stand on a chair and you hear people far away."
+  },
+  "line_of_sight": {
+   "t": "Line of sight",
+   "s": "1090 MHz travels in straight lines; the Earth's curve hides far aircraft.",
+   "b": "Radio at 1090 MHz does not bend much around the Earth. You can hear an aircraft only if a straight line from your antenna to it clears the curve of the Earth and the hills. The radio horizon is about 4.12 × (√h1 + √h2) km, with heights in metres. An airliner at 11 km can be heard 400 km away by a high antenna; a helicopter at 450 m only about 100 km.",
+   "e": "From the roof you see farther than from the ground — and a tall tower sees a tall tower from very far."
+  },
+  "signal_strength": {
+   "t": "Signal strength (dBFS)",
+   "s": "How strong the received signal is: 0 is the loudest, −30 is faint.",
+   "b": "dBFS means decibels below full scale: 0 dBFS is the strongest signal the dongle can measure, more negative is weaker. Nearby aircraft are around −3 to −10 dBFS, far ones around −25 to −35. Every 10 dB is 10 times weaker in power. If nearby aircraft are near 0 dBFS, lower the gain.",
+   "e": "Like a volume meter: −3 is shouting next to you, −30 is a whisper from far away."
+  },
+  "elevation": {
+   "t": "Sky angle (elevation)",
+   "s": "How high to look: 0° is the horizon, 90° is straight overhead.",
+   "b": "Elevation is the angle above the horizon. Your fist at arm's length covers about 10°, so an aircraft at 30° is three fists above the horizon. Far aircraft are always low in the sky; nearby high aircraft can be almost overhead. Below 0° the Earth hides them.",
+   "e": "Hold out your fist with the bottom on the horizon; stack fists upward to count 10°, 20°, 30°…"
+  },
+  "azimuth": {
+   "t": "Direction (azimuth)",
+   "s": "Which way to face: 0° north, 90° east, 180° south, 270° west.",
+   "b": "Azimuth is the compass direction to the aircraft, measured clockwise from north. In Assam the Brahmaputra flows roughly from east to west, so 'towards the river' is often north or south depending on where you live. Use your phone's compass to find north.",
+   "e": "Like clock positions: north is 12 o'clock, east is 3, south is 6, west is 9."
+  },
+  "slant_range": {
+   "t": "Straight-line distance",
+   "s": "The real distance from you to the aircraft, through the air.",
+   "b": "The map shows the distance along the ground. The aircraft is also high up, so the straight-line (slant) distance is longer. An aircraft 10 km high and 10 km away along the ground is about 14 km away in a straight line.",
+   "e": "Like the ladder against a wall: it is longer than the distance from the wall along the floor."
+  },
+  "sound_delay": {
+   "t": "Why the sound comes late",
+   "s": "Sound needs about 3 seconds per kilometre; light arrives at once.",
+   "b": "Sound travels at about 343 metres per second; light at 300,000 km per second. If an aircraft is 10 km away, you see it now but hear it about 29 seconds later — by then it has moved, so the sound seems to come from behind it.",
+   "e": "Like thunder after lightning: count the seconds and divide by 3 to get kilometres."
+  },
+  "callsign": {
+   "t": "Call sign",
+   "s": "The flight's name on the radio, like IGO6123 for IndiGo 6E 6123.",
+   "b": "Airline call signs start with a three-letter ICAO airline code (IGO = IndiGo, AIC = Air India, AXB = Air India Express, AKJ = Akasa Air, SEJ = SpiceJet) and then the flight number. On your ticket you see the two-letter code (6E, AI, IX, QP, SG). Small private aircraft often use their registration, such as VTABC.",
+   "e": "Like a train's name and number — 15960 Kamrup Express — while the engine and coaches can change."
+  },
+  "registration": {
+   "t": "Registration",
+   "s": "The aircraft's number plate, painted on its body.",
+   "b": "Every aircraft is registered in one country. Indian civil aircraft start with VT- (for example VT-IZA). The registration is painted on the body and stays with the aircraft. VimanPath gets it from the aircraft database you download once.",
+   "e": "Like the AS-06 number plate on a Dibrugarh car."
+  },
+  "aircraft_type": {
+   "t": "Aircraft type",
+   "s": "Which model it is: Airbus A320neo, ATR 72, Boeing 737…",
+   "b": "Type codes such as A20N (Airbus A320neo), B738 (Boeing 737-800) or AT76 (ATR 72-600) tell the model. Jets are fast and fly high; turboprops like the ATR have propellers, fly lower and use short runways; helicopters hover. In the North East you will see many A320/A321s and ATRs.",
+   "e": "Like knowing whether a vehicle is a scooter, a car or a bus — it tells you how fast and how many people."
+  },
+  "category": {
+   "t": "Size class (category)",
+   "s": "The aircraft says what size and kind it is, A1 to A7 and more.",
+   "b": "In its identity message, an aircraft states an emitter category: A1 light, A2 small, A3 large (most airliners), A5 heavy (wide-body), A7 helicopter; B is for gliders, balloons and drones; C is for airport vehicles. Heavy aircraft leave strong air swirls behind them, so others must keep extra distance.",
+   "e": "Like vehicle classes on a toll gate board: car, bus, truck."
+  },
+  "squawk": {
+   "t": "Squawk code",
+   "s": "A 4-digit code from air traffic control; 7500, 7600 and 7700 are special.",
+   "b": "Air traffic control gives each flight a 4-digit code using digits 0–7. Three codes are special: 7500 unlawful interference, 7600 radio failure, 7700 emergency. These are rare; if you ever see one, just watch — professionals are already handling it.",
+   "e": "Like a token number at a hospital counter — and a red token means 'urgent'."
+  },
+  "rtlsdr": {
+   "t": "RTL-SDR dongle",
+   "s": "A cheap USB radio that a computer can tune to almost any frequency.",
+   "b": "SDR means software-defined radio: the dongle turns radio waves into numbers, and software does the rest. It was first made for watching TV on a laptop; hobbyists found it can receive from about 25 MHz to 1.7 GHz. The same dongle receives weather satellites (137 MHz) in UpagrahaPath and aircraft (1090 MHz) in VimanPath.",
+   "e": "Like a camera that just takes pictures; the editing app on your phone makes the final photo."
+  },
+  "dump1090": {
+   "t": "dump1090",
+   "s": "The free program that finds Mode S messages in the radio signal.",
+   "b": "dump1090 reads millions of samples per second from the dongle and finds the tiny 112-bit messages hidden in the noise. VimanPath starts it for you (dump1090 for Windows by gvanem), reads every message it finds on port 30002, and decodes them itself so it can explain every bit.",
+   "e": "Like a sieve that catches the rice grains from the water; VimanPath then sorts and explains the grains."
+  },
+  "zadig": {
+   "t": "Zadig and the WinUSB driver",
+   "s": "A one-time step so Windows lets programs use the dongle as a radio.",
+   "b": "Windows thinks the dongle is a TV tuner and loads a TV driver. Zadig replaces it with WinUSB once: choose 'Bulk-In, Interface (Interface 0)' and press 'Replace Driver'. If you already did this for SatDump or UpagrahaPath, you don't need to do it again.",
+   "e": "Like changing the lock on a door once so that your own key fits."
+  },
+  "gain": {
+   "t": "Gain",
+   "s": "How much the dongle amplifies the signal. Too much is as bad as too little.",
+   "b": "Gain is the amplification in the dongle, up to 49.6 dB. Too little and far aircraft are lost; too much and nearby strong signals and mobile towers overload it, so fewer messages are decoded. Start with automatic gain; then try values like 40 and compare messages per second and the farthest aircraft.",
+   "e": "Like the volume knob on a speaker: too loud and the sound cracks."
+  },
+  "bias_tee": {
+   "t": "Bias-tee",
+   "s": "Sends power up the antenna cable for an amplifier at the antenna.",
+   "b": "Some antennas have a small amplifier (LNA) or filter that needs power. The RTL-SDR Blog V3 can send 4.5 V up the cable. Switch it on only if your antenna needs it — with a plain antenna it does nothing useful, and with some adapters it can cause damage.",
+   "e": "Like a phone charger that only helps if the phone is plugged in at the other end."
+  },
+  "coverage": {
+   "t": "Coverage",
+   "s": "How far your antenna hears in each direction.",
+   "b": "The coverage chart shows the farthest aircraft heard in each 10° direction. Hills, buildings and trees make it smaller in some directions. Move the antenna higher or to another window and compare — it's a great experiment. In Upper Assam, the hills to the north and south-east block low aircraft.",
+   "e": "Like drawing how far you can see from your roof in each direction."
+  },
+  "internet_sources": {
+   "t": "Internet services",
+   "s": "Volunteers share what their receivers hear; VimanPath can show it.",
+   "b": "adsb.lol (open data under ODbL) and The OpenSky Network collect messages from thousands of volunteer receivers. VimanPath asks them for the aircraft near a place. Over Assam there may be few volunteers, so the sky can look empty — your own dongle will often hear more nearby aircraft than the internet shows.",
+   "e": "Like listening to neighbours' reports instead of looking out of your own window."
+  },
+  "rate_limit": {
+   "t": "Free limits",
+   "s": "Free services allow a fixed number of requests per day.",
+   "b": "adsb.lol allows 500 requests a day per internet address without a key (1,000 with a free key). OpenSky allows 400 credits a day without an account. VimanPath asks every 30 seconds by default, pauses when the window is minimised, and waits when a service says 'too many requests'.",
+   "e": "Like a mobile data pack: use it slowly and it lasts all day."
+  },
+  "mlat": {
+   "t": "Multilateration (MLAT) — not used",
+   "s": "Working out positions from arrival times; VimanPath never uses it.",
+   "b": "Some aircraft don't broadcast positions. Networks can still work out where they are by timing their replies at several receivers (MLAT). Many such aircraft are military or older aircraft that choose not to broadcast. VimanPath shows only positions that aircraft broadcast themselves, so it never uses MLAT.",
+   "e": "Like guessing where a person is from where people heard them — VimanPath only uses what someone says about themselves."
+  },
+  "open_data": {
+   "t": "Open data and credit",
+   "s": "Free data comes with simple rules: say where it came from.",
+   "b": "adsb.lol data uses the Open Database License (ODbL): you may use and share it if you credit adsb.lol and share improvements to the database under the same licence. OpenSky data is free for research and education, not for business. Natural Earth and OurAirports are public domain. VimanPath shows credits on the map.",
+   "e": "Like borrowing a book from a library: free, but you write your name in the register."
+  },
+  "airports_ne": {
+   "t": "Airports of the North East",
+   "s": "From Dibrugarh to Silchar: the airports you will see.",
+   "b": "Assam has airports at Guwahati (GAU), Dibrugarh (DIB, Mohanbari), Jorhat (JRH), Tezpur (TEZ), Silchar (IXS), Lilabari/North Lakhimpur (IXI) and Rupsi (RUP). Nearby: Itanagar (HGI), Imphal (IMF), Agartala (IXA), Shillong (SHL), Dimapur (DMU), Aizawl (AJL), Bagdogra (IXB). The three-letter IATA code is printed on your boarding pass.",
+   "e": "Like railway station codes: DBRG for Dibrugarh, GHY for Guwahati."
+  },
+  "runway": {
+   "t": "Runways",
+   "s": "Aircraft take off and land into the wind, along the runway.",
+   "b": "A runway is numbered by its direction in tens of degrees: runway 05 points about 050°, its other end is 23. Aircraft take off and land facing into the wind, so on a given day all arrivals line up from the same side. Watch the map: landing aircraft line up in a straight line kilometres before the airport.",
+   "e": "Like birds that always take off facing the wind."
+  },
+  "flight_phases": {
+   "t": "Phases of a flight",
+   "s": "Taxi, take-off, climb, cruise, descent, approach, landing.",
+   "b": "A flight has phases: taxi on the ground, take-off, climb (1,500–3,000 ft/min), cruise high and level, descent, approach lined up with the runway, and landing. VimanPath guesses the phase from height, climb rate and nearby airports, and shows it under 'Doing'.",
+   "e": "Like a bus journey: leaving the depot, speeding up on the highway, cruising, slowing at the town, stopping at the stand."
+  },
+  "safety_filter": {
+   "t": "What VimanPath never shows",
+   "s": "No military, government-special or privacy-protected aircraft. Nothing is shared.",
+   "b": "VimanPath is for learning about civil flying. It hides any aircraft that the community database marks as military, special-interest (government/VIP), PIA or LADD (owners who asked for privacy), any air-force call sign or military type, and Indian aircraft it cannot confirm as civil. Hidden aircraft are not stored, logged, counted or drawn. The app never sends data anywhere. The filter uses community data, so it can miss an aircraft it does not know yet. VimanPath is for learning only — never use it for navigation or flight safety.",
+   "e": "Like a school trip to an airport: you watch the airliners from the visitors' gallery, and you don't photograph the air-force side."
+  },
+  "privacy": {
+   "t": "Privacy",
+   "s": "Owners can ask not to be shown; VimanPath respects that.",
+   "b": "Some aircraft owners join programmes such as LADD or use a Privacy ICAO Address (PIA) so their flights are not shown publicly. VimanPath hides them. Owner names are never stored. Your own logbook stays on your computer and is never uploaded.",
+   "e": "Like not reading other people's letters, even if they are left on the table."
+  },
+  "law_india": {
+   "t": "Receivers and the law in India",
+   "s": "Listening is passive, but rules on radio equipment exist. This is not legal advice.",
+   "b": "India's Telecommunications Act, 2023 requires an authorisation to possess radio equipment unless an exemption applies. The Radio Equipment Possession Authorisation Rules, 2026 mainly cover businesses (making, importing, selling, repairing, testing) and list amateur station operators as exempt; they do not clearly mention hobbyists with receive-only equipment. If you are unsure, ask the WPC wing of the Department of Telecommunications in writing, or get an amateur radio licence. Never record or share the movements of military aircraft.",
+   "e": "Like checking with the school office before starting a new club: usually fine, but it is good to ask."
+  },
+  "good_use": {
+   "t": "Using VimanPath well",
+   "s": "Learn, enjoy, respect people's privacy, and stay safe.",
+   "b": "Use VimanPath to learn about radio, maps, physics and flying, and to enjoy the aircraft over Assam. Don't use it to follow particular people, don't publish other people's movements, keep away from airport fences and restricted areas, and never shine lights at aircraft. If you see an emergency code, just watch.",
+   "e": "Like birdwatching: enjoy and learn, but don't disturb the birds."
+  }
+ },
+ "chapters": {
+  "start": {
+   "t": "Start here",
+   "h": ""
+  },
+  "adsb": {
+   "t": "Aircraft that announce themselves",
+   "h": "Twice every second, every airliner above Assam says: 'Here I am, this is my height, this is my speed.' Anyone with a small receiver can hear it. Let's see how."
+  },
+  "position": {
+   "t": "How an aircraft knows where it is",
+   "h": "Satellites tell the aircraft its position; ADS-B shares it, packed into a clever code."
+  },
+  "message": {
+   "t": "Inside one message",
+   "h": "112 tiny radio pulses carry the address, the type, the data and a checksum. Take a real message apart, bit by bit."
+  },
+  "altitude": {
+   "t": "How high?",
+   "h": "Feet, metres, flight levels, and why it is −50 °C outside an airliner."
+  },
+  "speed": {
+   "t": "How fast?",
+   "h": "Knots, km/h, airspeed and ground speed — and how long Dibrugarh to Delhi takes."
+  },
+  "radio": {
+   "t": "Radio waves at 1090 MHz",
+   "h": "Why a 6.5 cm antenna is enough, and why the Earth's curve decides how far you can hear."
+  },
+  "sky": {
+   "t": "Finding it in the sky",
+   "h": "Which way to face, how high to look, and why the sound comes from the wrong place."
+  },
+  "identity": {
+   "t": "Who is it?",
+   "h": "Call signs, registrations, types, sizes and the squawk code."
+  },
+  "receiver": {
+   "t": "Your own receiver",
+   "h": "The RTL-SDR dongle, dump1090, the driver, the gain and the antenna — step by step."
+  },
+  "internet": {
+   "t": "Data from the internet",
+   "h": "What volunteers share, the free limits, and why VimanPath never uses MLAT."
+  },
+  "airports": {
+   "t": "Airports and flights of the North East",
+   "h": "The airports around you, runways, and the phases of every flight."
+  },
+  "safety": {
+   "t": "Safety, privacy and the law",
+   "h": "What VimanPath never shows, why, and how to use it well."
+  }
+ },
+ "quiz": {
+  "adsb_1": {
+   "q": "What does an aircraft send with ADS-B?",
+   "a": [
+    "Its position, height, speed and name",
+    "Photos of the passengers",
+    "The weather report"
+   ],
+   "w": "ADS-B shares where the aircraft is and what it is doing."
+  },
+  "adsb_2": {
+   "q": "What is India's block of 24-bit addresses?",
+   "a": [
+    "800000 to 83FFFF",
+    "000000 to 0FFFFF",
+    "A00000 to AFFFFF"
+   ],
+   "w": "Every country gets a block; India's starts at 800000."
+  },
+  "adsb_3": {
+   "q": "How is ADS-B different from primary radar?",
+   "a": [
+    "The aircraft tells its own position",
+    "It uses echoes from the metal body",
+    "It only works at night"
+   ],
+   "w": "Radar listens for echoes; with ADS-B the aircraft announces its GPS position."
+  },
+  "position_1": {
+   "q": "Where does an aircraft get its position from?",
+   "a": [
+    "Navigation satellites (GPS/GNSS)",
+    "The control tower",
+    "The passengers' phones"
+   ],
+   "w": "The aircraft's GNSS receiver works out the position from satellite signals."
+  },
+  "position_2": {
+   "q": "Why are two kinds of position messages (even and odd) needed?",
+   "a": [
+    "Together they pin down the exact position",
+    "One is for day, one for night",
+    "One is for the pilot, one for passengers"
+   ],
+   "w": "CPR uses two zone sizes; one message of each gives the exact position."
+  },
+  "position_3": {
+   "q": "About how often does an aircraft send its position?",
+   "a": [
+    "About twice a second",
+    "Once an hour",
+    "Only at take-off"
+   ],
+   "w": "Positions and speeds are sent about twice every second."
+  },
+  "message_1": {
+   "q": "How many bits are in a long Mode S message?",
+   "a": [
+    "112",
+    "8",
+    "1090"
+   ],
+   "w": "Long messages have 112 bits; short ones have 56."
+  },
+  "message_2": {
+   "q": "What does downlink format 17 (DF17) mean?",
+   "a": [
+    "An ADS-B broadcast",
+    "A radar echo",
+    "A satellite photo"
+   ],
+   "w": "DF17 is the extended squitter that carries ADS-B."
+  },
+  "message_3": {
+   "q": "What is the checksum (CRC) for?",
+   "a": [
+    "To catch messages damaged by noise",
+    "To make the message longer",
+    "To store the pilot's name"
+   ],
+   "w": "If the calculated checksum doesn't match, the message is thrown away."
+  },
+  "altitude_1": {
+   "q": "About how high do airliners cruise?",
+   "a": [
+    "30,000–41,000 feet (9–12.5 km)",
+    "3,000 feet",
+    "100 km"
+   ],
+   "w": "Higher than Mount Everest, where the air is thin and engines are efficient."
+  },
+  "altitude_2": {
+   "q": "What does FL350 mean?",
+   "a": [
+    "35,000 feet using standard pressure",
+    "350 metres",
+    "Flight number 350"
+   ],
+   "w": "Flight levels are heights in hundreds of feet with a standard pressure setting."
+  },
+  "altitude_3": {
+   "q": "What does a vertical rate of −1,000 ft/min mean?",
+   "a": [
+    "Descending 1,000 feet every minute",
+    "Climbing fast",
+    "Stopped in the air"
+   ],
+   "w": "Minus means going down."
+  },
+  "speed_1": {
+   "q": "How many km/h is one knot?",
+   "a": [
+    "1.852 km/h",
+    "1 km/h",
+    "100 km/h"
+   ],
+   "w": "A knot is one nautical mile (1.852 km) per hour."
+  },
+  "speed_2": {
+   "q": "With a strong tailwind, the ground speed is…",
+   "a": [
+    "Higher than the airspeed",
+    "Lower than the airspeed",
+    "Always zero"
+   ],
+   "w": "The wind pushes the aircraft along, like a moving walkway."
+  },
+  "speed_3": {
+   "q": "What is the difference between track and heading?",
+   "a": [
+    "Track is where it moves; heading is where the nose points",
+    "They are always the same",
+    "Heading is the height"
+   ],
+   "w": "In a crosswind, the nose points a little into the wind."
+  },
+  "radio_1": {
+   "q": "On which frequency do aircraft send ADS-B?",
+   "a": [
+    "1090 MHz",
+    "98.3 MHz",
+    "137 MHz"
+   ],
+   "w": "Replies and ADS-B use 1090 MHz; radars ask on 1030 MHz."
+  },
+  "radio_2": {
+   "q": "How should a simple ADS-B dipole be mounted?",
+   "a": [
+    "Arms vertical, high, in the open",
+    "Flat on the floor",
+    "Inside a metal cupboard"
+   ],
+   "w": "ADS-B waves are vertical; height and open sky matter most."
+  },
+  "radio_3": {
+   "q": "Why can't you hear a helicopter 300 km away?",
+   "a": [
+    "The Earth's curve hides low aircraft",
+    "Helicopters have no radio",
+    "The dongle is too slow"
+   ],
+   "w": "1090 MHz travels in straight lines; low aircraft fall below your radio horizon."
+  },
+  "sky_1": {
+   "q": "An aircraft at 30° elevation is…",
+   "a": [
+    "About three fists above the horizon",
+    "Straight overhead",
+    "Below the horizon"
+   ],
+   "w": "A fist at arm's length covers about 10°."
+  },
+  "sky_2": {
+   "q": "An aircraft is 10 km away. When do you hear it?",
+   "a": [
+    "About 30 seconds after you see it",
+    "Before you see it",
+    "Exactly when you see it"
+   ],
+   "w": "Sound travels about 343 m/s, so 10 km takes about 29 seconds."
+  },
+  "sky_3": {
+   "q": "Azimuth 90° means looking…",
+   "a": [
+    "East",
+    "North",
+    "Straight up"
+   ],
+   "w": "0° north, 90° east, 180° south, 270° west."
+  },
+  "identity_1": {
+   "q": "Which airline uses the call sign prefix IGO?",
+   "a": [
+    "IndiGo",
+    "Air India",
+    "SpiceJet"
+   ],
+   "w": "IGO is IndiGo's ICAO code; on tickets it is 6E."
+  },
+  "identity_2": {
+   "q": "Indian civil registrations start with…",
+   "a": [
+    "VT-",
+    "N",
+    "G-"
+   ],
+   "w": "VT- is India's civil registration prefix."
+  },
+  "identity_3": {
+   "q": "What does squawk 7700 mean?",
+   "a": [
+    "An emergency — professionals are already helping",
+    "A birthday flight",
+    "The aircraft is on the ground"
+   ],
+   "w": "7700 is the general emergency code."
+  },
+  "receiver_1": {
+   "q": "What does Zadig do?",
+   "a": [
+    "Installs the WinUSB driver once",
+    "Decodes messages",
+    "Points the antenna"
+   ],
+   "w": "Windows loads a TV driver; Zadig replaces it with WinUSB."
+  },
+  "receiver_2": {
+   "q": "What happens if the gain is far too high?",
+   "a": [
+    "Strong signals overload the dongle and fewer messages are decoded",
+    "You hear aircraft on the Moon",
+    "Nothing changes"
+   ],
+   "w": "Too much gain is as bad as too little."
+  },
+  "receiver_3": {
+   "q": "When should you switch on the bias-tee?",
+   "a": [
+    "Only if the antenna has an amplifier that needs power",
+    "Always",
+    "Only at night"
+   ],
+   "w": "With a plain antenna it is useless, and with some adapters it can cause damage."
+  },
+  "internet_1": {
+   "q": "Why might the internet show an empty sky over Assam?",
+   "a": [
+    "Few volunteer receivers nearby",
+    "Aircraft don't fly over Assam",
+    "The internet is switched off at night"
+   ],
+   "w": "Coverage depends on volunteers; your own dongle can hear nearby aircraft."
+  },
+  "internet_2": {
+   "q": "Why does VimanPath ask only every 30 seconds by default?",
+   "a": [
+    "To stay within the free daily limit",
+    "Because aircraft stop every 30 seconds",
+    "To make the map look nicer"
+   ],
+   "w": "adsb.lol allows 500 requests a day without a key."
+  },
+  "internet_3": {
+   "q": "Why does VimanPath never use MLAT positions?",
+   "a": [
+    "It shows only positions aircraft broadcast themselves",
+    "MLAT is always wrong",
+    "MLAT costs money"
+   ],
+   "w": "Many aircraft without ADS-B positions are military; VimanPath stays with what aircraft announce."
+  },
+  "airports_1": {
+   "q": "What is Dibrugarh airport's IATA code?",
+   "a": [
+    "DIB",
+    "GAU",
+    "IXS"
+   ],
+   "w": "DIB is Dibrugarh (Mohanbari); GAU is Guwahati; IXS is Silchar."
+  },
+  "airports_2": {
+   "q": "Aircraft usually take off and land…",
+   "a": [
+    "Into the wind",
+    "With the wind behind them",
+    "Sideways"
+   ],
+   "w": "A headwind gives more lift at a lower ground speed."
+  },
+  "airports_3": {
+   "q": "Runway 05 points roughly towards…",
+   "a": [
+    "050° (north-east)",
+    "5° north",
+    "500 metres"
+   ],
+   "w": "Runway numbers are the direction in tens of degrees."
+  },
+  "safety_1": {
+   "q": "Which aircraft does VimanPath never show?",
+   "a": [
+    "Military, government-special and privacy-protected ones",
+    "Airliners",
+    "Helicopters of hospitals"
+   ],
+   "w": "The safety gate hides them and never stores them."
+  },
+  "safety_2": {
+   "q": "Does VimanPath upload your data anywhere?",
+   "a": [
+    "No, it only listens",
+    "Yes, to a website",
+    "Yes, to social media"
+   ],
+   "w": "Nothing is shared; the logbook stays on your computer."
+  },
+  "safety_3": {
+   "q": "If you are unsure about the law for receivers in India, you can…",
+   "a": [
+    "Ask the WPC (Department of Telecommunications) in writing",
+    "Ask the aircraft",
+    "Ignore it"
+   ],
+   "w": "A written answer from the authority is the clearest guide."
+  }
+ },
+ "facts": [
+  "An airliner sends about 2 position messages every second — over 7,000 an hour.",
+  "India's aircraft addresses run from 800000 to 83FFFF: room for 262,144 aircraft.",
+  "A whole 112-bit message takes only 120 millionths of a second to send.",
+  "ADS-B waves at 1090 MHz are 27.5 cm long — a quarter wave fits in your palm.",
+  "At 35,000 feet the outside air is about −54 °C and holds only a quarter of the air at the ground.",
+  "An airliner at cruise height can be heard by a high antenna up to about 400 km away.",
+  "From Dibrugarh, an aircraft over Guwahati (about 350 km away) would have to be about 7 km high to be in line of sight of a 6 m antenna.",
+  "Sound from a jet 10 km away takes about half a minute to reach you.",
+  "A knot is one nautical mile per hour, and a nautical mile is one minute of latitude: 1.852 km.",
+  "The RTL-SDR dongle was made for watching TV on a laptop; hobbyists turned it into a radio for everything.",
+  "Runway numbers are compass directions in tens of degrees: runway 23 points about 230°.",
+  "The same dongle that receives weather satellites in UpagrahaPath receives aircraft in VimanPath — just a different frequency and antenna length.",
+  "Pilots and sailors both use knots because their maps are drawn with degrees and minutes of latitude.",
+  "In a 112-bit ADS-B message, 24 bits are only for checking that nothing was damaged.",
+  "Your fist at arm's length covers about 10° of sky — the same for children and adults, because longer arms come with bigger fists.",
+  "Hexadecimal letters A–F stand for 10–15; each letter carries exactly 4 bits."
+ ],
+ "start_html": "<h2>Welcome to VimanPath ✈</h2>\n<p>VimanPath shows the aircraft flying around you — on a map, in a list and in your own sky — and explains every number in Assamese, English or Hindi.</p>\n<h3>Three ways to start</h3>\n<ol>\n<li><b>Practice sky</b> (top-left: <i>Aircraft from</i>). Pretend aircraft around your town, sent as real ADS-B messages. No radio, no internet. Everything works exactly like the real thing.</li>\n<li><b>Your RTL-SDR dongle</b>. Hear real aircraft on 1090 MHz. You need: an RTL-SDR dongle (for example RTL-SDR Blog V3), a 1090 MHz antenna (the dipole kit's short arms at about 6.5 cm, standing up and down), the WinUSB driver installed once with Zadig, and the free program <i>dump1090 for Windows</i>. The <b>Radio</b> tab walks you through it.</li>\n<li><b>Internet</b>. See what volunteers' receivers hear (adsb.lol or OpenSky), within the free daily limits. These are real aircraft. Over Assam the internet sky may look empty: choose a busy place in the <b>Watch</b> box at the top, such as Delhi airport.</li>\n</ol>\n<h3>What each tab does</h3>\n<ul>\n<li><b>Map</b> — a radar-style map centred on you. Click an aircraft for its card; every value has an ⓘ.</li>\n<li><b>Aircraft</b> — all aircraft in a table you can sort.</li>\n<li><b>In my sky</b> — where to look: direction and height in the sky, and when you'll hear it.</li>\n<li><b>Messages</b> — the raw radio messages, taken apart bit by bit.</li>\n<li><b>Radio</b> — set up the dongle, a network receiver or the internet.</li>\n<li><b>Statistics</b> — how busy the sky is, how far you hear, and your logbook.</li>\n<li><b>Learn</b> — these chapters, with experiments and quizzes.</li>\n</ul>\n<h3>🛡 Our promise</h3>\n<p>VimanPath is for learning about civil flying. It only listens and shares nothing. Military, government-special and privacy-protected aircraft are never shown, stored or counted.</p>\n<p>Press <b>Next chapter →</b> to begin.</p>"
+}

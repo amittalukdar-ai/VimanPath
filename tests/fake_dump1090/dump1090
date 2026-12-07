@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""A pretend dump1090 for testing VimanPath on a computer without a dongle.
+
+Prints what the real program prints, serves raw messages (AVR) on port 30002
+and /data/aircraft.json on the web port from the settings file.
+FAKE_D1_FAIL=nodongle|busy|crash makes it fail like the real one does."""
+import http.server, json, os, re, socket, socketserver, sys, threading, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+from app.demo import DemoSky
+
+args = sys.argv[1:]
+if "--version" in args:
+    print("Dump1090 for Windows ver: 1.0.2 (fake for tests).")
+    sys.exit(0)
+cfg = args[args.index("--config") + 1] if "--config" in args else ""
+text = open(cfg, encoding="ascii").read() if cfg else ""
+m = re.search(r"homepos\s*=\s*([-\d.]+),([-\d.]+)", text)
+lat, lon = (float(m.group(1)), float(m.group(2))) if m else (27.47, 94.91)
+pm = re.search(r"http-url4\s*=\s*tcp://localhost:(\d+)", text)
+http_port = int(pm.group(1)) if pm else 8080
+fail = os.environ.get("FAKE_D1_FAIL", "")
+print("Found 1 device(s):" if fail != "nodongle" else "No supported RTLSDR devices found. Error: no devices", flush=True)
+if fail == "nodongle":
+    sys.exit(1)
+if fail == "busy":
+    print("usb_claim_interface error -6", flush=True)
+    print("Error opening the RTLSDR device `0`: LIBUSB_ERROR_BUSY", flush=True)
+    sys.exit(1)
+print("  0: Realtek, RTL2838UHIDIR, SN: 00000001 (currently selected)", flush=True)
+print("Tuned to 1090.000 MHz.", flush=True)
+print("Gain reported by device: AUTO.", flush=True)
+sky = DemoSky(lat, lon, 100, 6.0, seed=7)
+clients, lock = [], threading.Lock()
+rssi = {}
+
+def accept_loop(srv):
+    while True:
+        c, _ = srv.accept()
+        with lock:
+            clients.append(c)
+
+srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("127.0.0.1", 30002)); srv.listen(5)
+threading.Thread(target=accept_loop, args=(srv,), daemon=True).start()
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/data/aircraft.json"):
+            body = json.dumps({"now": time.time(), "aircraft": [{"hex": f"{k:06x}", "rssi": v} for k, v in rssi.items()]}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
+        else:
+            self.send_response(404); self.end_headers()
+    def log_message(self, *a): pass
+socketserver.TCPServer.allow_reuse_address = True
+web = socketserver.TCPServer(("127.0.0.1", http_port), H)
+threading.Thread(target=web.serve_forever, daemon=True).start()
+start = time.time()
+while True:
+    now = time.time()
+    lines = []
+    for text, r in sky.step(now):
+        lines.append(f"*{text.lower()};\n")
+        icao = int(text[2:8], 16) if text[:2] in ("8D", "8C") else None
+        if icao: rssi[icao] = round(r, 1)
+    data = "".join(lines).encode()
+    with lock:
+        for c in list(clients):
+            try: c.sendall(data)
+            except OSError: clients.remove(c)
+    if fail == "crash" and now - start > 3:
+        print("rtlsdr_read_async(): rc: -5/LIBUSB_ERROR_NOT_FOUND", flush=True)
+        sys.exit(2)
+    time.sleep(0.2)
